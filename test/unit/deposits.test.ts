@@ -89,3 +89,45 @@ describe('deposits cancel/resume', () => {
     expect(r.status).toBe('pending');
   });
 });
+
+describe('deposits.crypto — address', () => {
+  const SUB = '0190a0b1-0000-7000-8000-000000000001';
+  const addresses = {
+    address: '0xabc',
+    chains: ['ethereum'],
+    tokens: ['USDT', 'USDC'],
+    addresses: [
+      { family: 'evm', chains: ['ethereum'], address: '0xabc', tokens: ['USDT', 'USDC'] },
+      {
+        family: 'solana',
+        chains: ['solana'],
+        address: 'SoLWallet111',
+        tokens: ['USDC'],
+        tokenAccounts: { USDC: 'SoLAta111' },
+      },
+    ],
+  };
+
+  it('asks for the Solana coin as a query and returns every family', async () => {
+    nock(BASE, { reqheaders: { 'on-behalf-of': SUB } })
+      .get('/user/wallet/deposit/crypto/address')
+      .query({ token: 'USDC' })
+      .reply(200, { requestId: 'req-a1', success: true, data: addresses });
+
+    const sdk = new Skinshark({ apiKey: API_KEY });
+    const res = await sdk.deposits.crypto.address({ token: 'USDC' }, { onBehalfOf: SUB });
+    expect(res.addresses.map((a) => a.family)).toEqual(['evm', 'solana']);
+    expect(res.addresses[1]?.tokenAccounts?.USDC).toBe('SoLAta111');
+  });
+
+  it('still reads request options passed as the only argument', async () => {
+    nock(BASE, { reqheaders: { 'on-behalf-of': SUB } })
+      .get('/user/wallet/deposit/crypto/address')
+      .query((q) => Object.keys(q).length === 0)
+      .reply(200, { requestId: 'req-a2', success: true, data: addresses });
+
+    const sdk = new Skinshark({ apiKey: API_KEY });
+    const res = await sdk.deposits.crypto.address({ onBehalfOf: SUB });
+    expect(res.address).toBe('0xabc');
+  });
+});

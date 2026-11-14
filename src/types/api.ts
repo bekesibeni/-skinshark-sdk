@@ -28,6 +28,8 @@ export type DepositMethod = 'gatepay' | 'onramp' | 'crypto';
 export type DepositCurrency = 'USDT' | 'USDC' | 'DAI' | 'BTC' | 'ETH' | 'SOL';
 export type OnrampPayCurrency = 'USD' | 'EUR' | 'GBP';
 export type CryptoEvmChain = 'ethereum' | 'base' | 'arbitrum' | 'optimism' | 'bsc';
+export type CryptoChain = CryptoEvmChain | 'tron' | 'solana';
+export type CryptoAddressFamily = 'evm' | 'tron' | 'solana';
 export type CryptoNativeToken = 'USDT' | 'USDC' | 'NATIVE';
 export type DopplerPhase = 'Phase 1' | 'Phase 2' | 'Phase 3' | 'Phase 4' | 'Ruby' | 'Sapphire' | 'Black Pearl' | 'Emerald';
 export type ItemCategory = 'Normal' | 'StatTrak' | 'Souvenir';
@@ -267,11 +269,30 @@ export interface OnrampSessionResponse {
   whitelabelUrl: string;
 }
 
-// ── Deposits — Self-hosted EVM crypto ────────────────────────────────
+// ── Deposits — Self-hosted crypto (EVM, Tron, Solana) ───────────────
+/** One deposit address per chain family. `address` is what the sender pays to. */
+export interface CryptoAddressEntry {
+  family: CryptoAddressFamily;
+  chains: CryptoChain[];
+  /** `0x…` on EVM, `T…` on Tron, a wallet on Solana. */
+  address: string;
+  tokens: ('USDT' | 'USDC')[];
+  /** Solana only: the token account each coin lands in, by symbol. */
+  tokenAccounts?: Record<string, string>;
+}
+
 export interface CryptoAddressResponse {
+  /** The EVM address, the same on every EVM chain. */
   address: string;
   chains: CryptoEvmChain[];
   tokens: CryptoNativeToken[];
+  /** Every live chain family, EVM first. */
+  addresses: CryptoAddressEntry[];
+}
+
+export interface CryptoAddressQuery {
+  /** The coin to list a Solana address for; without it Solana is left out. */
+  token?: 'USDT' | 'USDC';
 }
 
 export interface CryptoVatDeclarationBody {
@@ -294,7 +315,8 @@ export interface CryptoQuoteChainPreview {
   feeCents: number;
   receiveAmountUsd: number;
   receiveAmount: number;
-  gasGwei: number;
+  /** EVM chains only: Tron charges a flat fee and Solana none. */
+  gasGwei?: number;
 }
 
 export interface CryptoQuoteResponse {
@@ -303,7 +325,8 @@ export interface CryptoQuoteResponse {
   walletCurrency: Currency;
   exchangeRate: number;
   feeBps: number;
-  chains: Record<string, CryptoQuoteChainPreview>;
+  /** Live chains only. */
+  chains: Partial<Record<CryptoChain, CryptoQuoteChainPreview>>;
 }
 
 // ── Partner crypto payout custody ────────────────────────────────────
@@ -320,6 +343,8 @@ export interface PayoutAddressResponse {
   address: string;
   chains: CryptoEvmChain[];
   tokens: PayoutToken[];
+  /** Every live chain family, EVM first; Solana lists every coin with its token account. */
+  addresses: CryptoAddressEntry[];
 }
 
 export interface PayoutBalance {
@@ -334,7 +359,7 @@ export interface PayoutBalancesResponse {
 }
 
 export interface PayoutQuoteBody {
-  chain: CryptoEvmChain;
+  chain: CryptoChain;
   token: PayoutToken;
   amountCents: string;
 }
@@ -358,8 +383,9 @@ export interface PayoutQuoteResponse {
 }
 
 export interface PayoutWithdrawBody {
-  chain: CryptoEvmChain;
+  chain: CryptoChain;
   token: PayoutToken;
+  /** The chain's own format: `0x…`, `T…`, or a Solana wallet (never a token account). */
   destination: string;
   amountCents: string;
   /** Idempotency key — replaying the same value returns the original withdrawal. */
@@ -411,7 +437,7 @@ export interface PayoutWithdrawalListResponse {
 
 export interface PayoutWithdrawalListQuery {
   status?: PayoutWithdrawalStatus;
-  chain?: CryptoEvmChain;
+  chain?: CryptoChain;
   forUserId?: string;
   limit?: number;
   cursor?: string;

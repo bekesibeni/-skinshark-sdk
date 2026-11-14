@@ -14,7 +14,7 @@ import type { WithdrawalId } from '../types/branded.js';
 export class PayoutsModule {
   constructor(private readonly http: HttpClient) {}
 
-  /** Shared EVM forwarder address for funding payout custody; idempotent. */
+  /** Payout custody funding addresses: the EVM forwarder plus one per live family; idempotent. */
   address(opts?: RequestOptions): Promise<PayoutAddressResponse> {
     return this.http.request<PayoutAddressResponse>('GET', 'user/wallet/payout/crypto/address', { opts });
   }

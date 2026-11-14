@@ -355,8 +355,10 @@ const session = await u.deposits.onramp.session({
 });
 //   → redirect user to session.whitelabelUrl
 
-// Self-hosted EVM crypto
-const addr = await u.deposits.crypto.address();
+// Self-hosted crypto: EVM, Tron, Solana. `addresses` has one entry per live chain family;
+// Solana opens an account per coin, so name the coin the user picked to list it.
+const addr = await u.deposits.crypto.address({ token: 'USDC' });
+const solana = addr.addresses.find((a) => a.family === 'solana'); // pay `solana.address`
 const cQuote = await u.deposits.crypto.quote({ token: 'USDT', amount: 100 });
 
 // Cancel / resume any in-progress deposit
@@ -372,8 +374,8 @@ attribute a payout to a sub-user, pass the `forSubUser` body field; do **not**
 use `onBehalfOf`. Every `*Cents` field is a USD-cent string (`"5000"` = $50.00).
 
 ```ts
-// Fund custody — one shared EVM forwarder address across all supported chains
-const { address, chains, tokens } = await sdk.payouts.address();
+// Fund custody — one shared EVM forwarder across all EVM chains, plus Tron/Solana in `addresses`
+const { address, chains, tokens, addresses } = await sdk.payouts.address();
 
 // Per-(chain, token) custody balances, in USD cents
 const { balances } = await sdk.payouts.balances();

@@ -3,7 +3,7 @@ import type {
   DepositChainsResponse, DepositQuoteBody, DepositQuoteResponse,
   CreateDepositBody, CreateDepositResponse,
   OnrampQuoteBody, OnrampQuoteResponse, OnrampSessionBody, OnrampSessionResponse,
-  CryptoAddressResponse, CryptoQuoteBody, CryptoQuoteResponse,
+  CryptoAddressQuery, CryptoAddressResponse, CryptoQuoteBody, CryptoQuoteResponse,
   CryptoVatDeclarationBody, CryptoVatDeclarationResponse,
   CancelDepositResponse, ResumeDepositResponse,
 } from '../types/api.js';
@@ -43,9 +43,21 @@ class OnrampDepositsModule {
 class CryptoDepositsModule {
   constructor(private readonly http: HttpClient) {}
 
-  /** Same EVM address across all supported chains; idempotent. */
-  address(opts?: RequestOptions): Promise<CryptoAddressResponse> {
-    return this.http.request<CryptoAddressResponse>('GET', 'user/wallet/deposit/crypto/address', { opts });
+  /**
+   * The EVM address (same on every EVM chain) plus one per live family in `addresses`; idempotent.
+   * Solana opens an account per coin, so it is listed only for `query.token`.
+   */
+  address(opts?: RequestOptions): Promise<CryptoAddressResponse>;
+  address(query: CryptoAddressQuery, opts?: RequestOptions): Promise<CryptoAddressResponse>;
+  address(
+    first?: CryptoAddressQuery | RequestOptions,
+    second?: RequestOptions,
+  ): Promise<CryptoAddressResponse> {
+    // `address(opts)` predates the query; only a first argument naming `token` is the query.
+    const isQuery = second !== undefined || (first !== undefined && 'token' in first);
+    const query = isQuery ? (first as CryptoAddressQuery | undefined) : undefined;
+    const opts = isQuery ? second : (first as RequestOptions | undefined);
+    return this.http.request<CryptoAddressResponse>('GET', 'user/wallet/deposit/crypto/address', { query, opts });
   }
 
   /**

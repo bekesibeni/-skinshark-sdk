@@ -250,6 +250,35 @@ components:
     CryptoEvmChain:
       type: string
       enum: [ethereum, base, arbitrum, optimism, bsc]
+    CryptoChain:
+      type: string
+      enum: [ethereum, base, arbitrum, optimism, bsc, tron, solana]
+      description: Every chain the rail can run on. Which ones are live is in the address routes.
+    CryptoAddressFamily:
+      type: string
+      enum: [evm, tron, solana]
+    CryptoAddressEntry:
+      type: object
+      required: [family, chains, address, tokens]
+      additionalProperties: false
+      description: |
+        One deposit address per chain family. `address` is what the sender pays to: the same EVM
+        address on every EVM chain, a Tron address (`T…`) on Tron, a Solana wallet on Solana.
+      properties:
+        family: { $ref: '#/components/schemas/CryptoAddressFamily' }
+        chains:
+          type: array
+          items: { $ref: '#/components/schemas/CryptoChain' }
+        address: { type: string }
+        tokens:
+          type: array
+          items: { type: string, enum: [USDT, USDC] }
+        tokenAccounts:
+          type: object
+          additionalProperties: { type: string }
+          description: |
+            Solana only. The token account each coin lands in, by symbol. Senders pay the
+            `address` wallet; most wallets resolve the token account themselves.
     CryptoNativeToken:
       type: string
       enum: [USDT, USDC, NATIVE]
@@ -653,18 +682,23 @@ components:
     # ─────────────────────────────────────────────────────────────────────
     CryptoAddressResponse:
       type: object
-      required: [address, chains, tokens]
+      required: [address, chains, tokens, addresses]
       properties:
         address:
           type: string
           pattern: '^0x[a-fA-F0-9]{40}$'
-          description: Same EVM address across all supported chains.
+          description: Same EVM address across all supported EVM chains.
         chains:
           type: array
           items: { $ref: '#/components/schemas/CryptoEvmChain' }
         tokens:
           type: array
           items: { $ref: '#/components/schemas/CryptoNativeToken' }
+        addresses:
+          type: array
+          items: { $ref: '#/components/schemas/CryptoAddressEntry' }
+          description: |
+            Every live chain family, EVM first. The top-level fields repeat the EVM entry.
 
     CryptoQuoteBody:
       type: object
@@ -676,12 +710,14 @@ components:
 
     CryptoQuoteChainPreview:
       type: object
-      required: [feeCents, receiveAmountUsd, receiveAmount, gasGwei]
+      required: [feeCents, receiveAmountUsd, receiveAmount]
       properties:
         feeCents: { type: integer }
         receiveAmountUsd: { type: number }
         receiveAmount: { type: number }
-        gasGwei: { type: number }
+        gasGwei:
+          type: number
+          description: EVM chains only. Tron charges a flat fee and Solana none.
 
     CryptoQuoteResponse:
       type: object
@@ -695,7 +731,7 @@ components:
         chains:
           type: object
           additionalProperties: { $ref: '#/components/schemas/CryptoQuoteChainPreview' }
-          description: Map of `CryptoEvmChain` → preview (fees, gas, receive amount).
+          description: Map of `CryptoChain` → preview (fees, gas, receive amount). Only live chains appear.
 
     # ─────────────────────────────────────────────────────────────────────
     # Universal deposit cancel/resume
@@ -741,7 +777,7 @@ components:
 
     PayoutAddressResponse:
       type: object
-      required: [address, chains, tokens]
+      required: [address, chains, tokens, addresses]
       properties:
         address: { type: string, pattern: '^0x[a-fA-F0-9]{40}$' }
         chains:
@@ -750,6 +786,10 @@ components:
         tokens:
           type: array
           items: { $ref: '#/components/schemas/PayoutToken' }
+        addresses:
+          type: array
+          items: { $ref: '#/components/schemas/CryptoAddressEntry' }
+          description: Every live chain family, EVM first. Solana lists every coin with its token account.
 
     PayoutBalance:
       type: object
@@ -757,7 +797,7 @@ components:
       properties:
         chain: { type: string }
         token: { type: string }
-        tokenAddress: { type: string }
+        tokenAddress: { type: string, description: 'ERC-20 (lowercased), TRC-20 or SPL mint (as given).' }
         balanceCents: { type: string, description: USD cents as a decimal string. }
 
     PayoutBalancesResponse:
@@ -773,7 +813,7 @@ components:
       required: [chain, token, amountCents]
       additionalProperties: false
       properties:
-        chain: { $ref: '#/components/schemas/CryptoEvmChain' }
+        chain: { $ref: '#/components/schemas/CryptoChain' }
         token: { $ref: '#/components/schemas/PayoutToken' }
         amountCents: { type: string, pattern: '^\d+$' }
 
@@ -794,7 +834,7 @@ components:
         chain: { type: string }
         token: { type: string }
         amountCents: { type: string }
-        liveFeeUsdCents: { type: string, description: 'Live network fee in USD cents. "0" on L2 chains.' }
+        liveFeeUsdCents: { type: string, description: 'Live network fee in USD cents. "0" on L2 chains and Solana; flat on Tron, waived from $10,000.' }
         liveTotalDebitCents: { type: string, description: amountCents + liveFeeUsdCents. }
         stats24h: { $ref: '#/components/schemas/PayoutQuoteStats24h' }
         computedAt: { type: string, format: date-time }
@@ -804,9 +844,13 @@ components:
       required: [chain, token, destination, amountCents, externalId]
       additionalProperties: false
       properties:
-        chain: { $ref: '#/components/schemas/CryptoEvmChain' }
+        chain: { $ref: '#/components/schemas/CryptoChain' }
         token: { $ref: '#/components/schemas/PayoutToken' }
-        destination: { type: string, pattern: '^0x[a-fA-F0-9]{40}$' }
+        destination:
+          type: string
+          minLength: 26
+          maxLength: 64
+          description: The chain's own format (`0x…`, `T…`, a Solana wallet). A Solana token account is refused (`1806`).
         amountCents: { type: string, pattern: '^\d+$' }
         externalId:
           type: string
@@ -2780,12 +2824,21 @@ paths:
       description: |
         **Auth context:** sub-user — `On-Behalf-Of` required.
 
-        Same EVM address across all supported chains; idempotent (the address is
+        Same EVM address across all supported EVM chains; idempotent (the address is
         provisioned on first call and cached). Listed `tokens` are accepted at
         launch — sending other ERC-20s will result in `deposit.failed` with
         reason `unsupported_token`.
+
+        `addresses` lists every live chain family. Tron gets its own `T…` address. Solana
+        opens one token account per coin, so it is listed only for the coin named in
+        `token`: ask for the coin the user picked.
       parameters:
         - { $ref: '#/components/parameters/OnBehalfOf' }
+        - name: token
+          in: query
+          required: false
+          schema: { type: string, enum: [USDT, USDC] }
+          description: The coin to list a Solana address for. Without it, Solana is left out.
       responses:
         '200':
           description: OK.
@@ -2799,6 +2852,11 @@ paths:
                       data: { $ref: '#/components/schemas/CryptoAddressResponse' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '409':
+          description: |
+            `1829 CRYPTO_ADDRESS_LIMIT` — the merchant's sub-users already hold the maximum of
+            open Solana accounts. Idle accounts close after a day; retry later.
+        '422': { $ref: '#/components/responses/ValidationFailed' }
 
   /user/wallet/deposit/crypto/quote:
     post:
@@ -2904,7 +2962,8 @@ paths:
       description: |
         **Auth context:** merchant. Requires `cryptoPayoutEnabled` on the account.
 
-        Shared EVM forwarder address used to fund payout custody; idempotent.
+        Shared EVM forwarder address used to fund payout custody, plus one per live non-EVM family
+        in `addresses` (Tron, and Solana with every coin); idempotent.
       responses:
         '200':
           description: OK.
@@ -2950,7 +3009,8 @@ paths:
       description: |
         **Auth context:** merchant. Requires `cryptoPayoutEnabled`. **Rate limit: 60/min.**
 
-        Advisory live network-fee estimate plus 24h gas stats. Fees are `"0"` on L2 chains.
+        Advisory live network-fee estimate plus 24h gas stats. Fees are `"0"` on L2 chains and
+        Solana; Tron charges a flat fee, waived from $10,000.
       requestBody:
         required: true
         content:
@@ -3047,7 +3107,7 @@ paths:
       description: '**Auth context:** merchant. Cursor-paginated, newest first.'
       parameters:
         - { name: status, in: query, schema: { $ref: '#/components/schemas/PayoutWithdrawalStatus' } }
-        - { name: chain, in: query, schema: { $ref: '#/components/schemas/CryptoEvmChain' } }
+        - { name: chain, in: query, schema: { $ref: '#/components/schemas/CryptoChain' } }
         - { name: forUserId, in: query, schema: { type: string } }
         - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
         - { name: cursor, in: query, schema: { type: string } }
