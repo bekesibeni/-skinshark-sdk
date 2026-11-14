@@ -272,13 +272,16 @@ components:
         address: { type: string }
         tokens:
           type: array
-          items: { type: string, enum: [USDT, USDC] }
+          items: { $ref: '#/components/schemas/CryptoStableToken' }
         tokenAccounts:
           type: object
           additionalProperties: { type: string }
           description: |
             Solana only. The token account each coin lands in, by symbol. Senders pay the
             `address` wallet; most wallets resolve the token account themselves.
+    CryptoStableToken:
+      type: string
+      enum: [USDT, USDC]
     CryptoNativeToken:
       type: string
       enum: [USDT, USDC, NATIVE]
@@ -705,7 +708,7 @@ components:
       required: [token, amount]
       additionalProperties: false
       properties:
-        token: { type: string, enum: [USDT, USDC] }
+        token: { $ref: '#/components/schemas/CryptoStableToken' }
         amount: { type: number, exclusiveMinimum: 0, maximum: 10000000 }
 
     CryptoQuoteChainPreview:
@@ -764,8 +767,7 @@ components:
     # Partner crypto payout custody
     # ─────────────────────────────────────────────────────────────────────
     PayoutToken:
-      type: string
-      enum: [USDT, USDC]
+      $ref: '#/components/schemas/CryptoStableToken'
 
     PayoutWithdrawalStatus:
       type: string
@@ -2837,7 +2839,7 @@ paths:
         - name: token
           in: query
           required: false
-          schema: { type: string, enum: [USDT, USDC] }
+          schema: { $ref: '#/components/schemas/CryptoStableToken' }
           description: The coin to list a Solana address for. Without it, Solana is left out.
       responses:
         '200':

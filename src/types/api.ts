@@ -30,7 +30,8 @@ export type OnrampPayCurrency = 'USD' | 'EUR' | 'GBP';
 export type CryptoEvmChain = 'ethereum' | 'base' | 'arbitrum' | 'optimism' | 'bsc';
 export type CryptoChain = CryptoEvmChain | 'tron' | 'solana';
 export type CryptoAddressFamily = 'evm' | 'tron' | 'solana';
-export type CryptoNativeToken = 'USDT' | 'USDC' | 'NATIVE';
+export type CryptoStableToken = 'USDT' | 'USDC';
+export type CryptoNativeToken = CryptoStableToken | 'NATIVE';
 export type DopplerPhase = 'Phase 1' | 'Phase 2' | 'Phase 3' | 'Phase 4' | 'Ruby' | 'Sapphire' | 'Black Pearl' | 'Emerald';
 export type ItemCategory = 'Normal' | 'StatTrak' | 'Souvenir';
 export type SearchSort = 'relevance' | 'nameAsc' | 'nameDesc' | 'priceAsc' | 'priceDesc';
@@ -276,23 +277,25 @@ export interface CryptoAddressEntry {
   chains: CryptoChain[];
   /** `0x…` on EVM, `T…` on Tron, a wallet on Solana. */
   address: string;
-  tokens: ('USDT' | 'USDC')[];
+  tokens: CryptoStableToken[];
   /** Solana only: the token account each coin lands in, by symbol. */
-  tokenAccounts?: Record<string, string>;
+  tokenAccounts?: Partial<Record<CryptoStableToken, string>>;
 }
 
-export interface CryptoAddressResponse {
+interface CryptoAddressSet<TToken> {
   /** The EVM address, the same on every EVM chain. */
   address: string;
   chains: CryptoEvmChain[];
-  tokens: CryptoNativeToken[];
+  tokens: TToken[];
   /** Every live chain family, EVM first. */
   addresses: CryptoAddressEntry[];
 }
 
+export type CryptoAddressResponse = CryptoAddressSet<CryptoNativeToken>;
+
 export interface CryptoAddressQuery {
   /** The coin to list a Solana address for; without it Solana is left out. */
-  token?: 'USDT' | 'USDC';
+  token?: CryptoStableToken;
 }
 
 export interface CryptoVatDeclarationBody {
@@ -307,7 +310,7 @@ export interface CryptoVatDeclarationResponse extends CryptoAddressResponse {
 }
 
 export interface CryptoQuoteBody {
-  token: 'USDT' | 'USDC';
+  token: CryptoStableToken;
   amount: number;
 }
 
@@ -330,7 +333,7 @@ export interface CryptoQuoteResponse {
 }
 
 // ── Partner crypto payout custody ────────────────────────────────────
-export type PayoutToken = 'USDT' | 'USDC';
+export type PayoutToken = CryptoStableToken;
 
 export type PayoutWithdrawalStatus =
   | 'pending_callback'
@@ -339,13 +342,8 @@ export type PayoutWithdrawalStatus =
   | 'confirmed'
   | 'refunded';
 
-export interface PayoutAddressResponse {
-  address: string;
-  chains: CryptoEvmChain[];
-  tokens: PayoutToken[];
-  /** Every live chain family, EVM first; Solana lists every coin with its token account. */
-  addresses: CryptoAddressEntry[];
-}
+/** Solana lists every coin with its token account. */
+export type PayoutAddressResponse = CryptoAddressSet<PayoutToken>;
 
 export interface PayoutBalance {
   chain: string;

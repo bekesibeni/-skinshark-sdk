@@ -92,12 +92,13 @@ describe('deposits cancel/resume', () => {
 
 describe('deposits.crypto — address', () => {
   const SUB = '0190a0b1-0000-7000-8000-000000000001';
-  const addresses = {
-    address: '0xabc',
-    chains: ['ethereum'],
-    tokens: ['USDT', 'USDC'],
+  const evm = { family: 'evm', chains: ['ethereum'], address: '0xabc', tokens: ['USDT', 'USDC'] };
+  const addressResponse = {
+    address: evm.address,
+    chains: evm.chains,
+    tokens: evm.tokens,
     addresses: [
-      { family: 'evm', chains: ['ethereum'], address: '0xabc', tokens: ['USDT', 'USDC'] },
+      evm,
       {
         family: 'solana',
         chains: ['solana'],
@@ -112,7 +113,7 @@ describe('deposits.crypto — address', () => {
     nock(BASE, { reqheaders: { 'on-behalf-of': SUB } })
       .get('/user/wallet/deposit/crypto/address')
       .query({ token: 'USDC' })
-      .reply(200, { requestId: 'req-a1', success: true, data: addresses });
+      .reply(200, { requestId: 'req-a1', success: true, data: addressResponse });
 
     const sdk = new Skinshark({ apiKey: API_KEY });
     const res = await sdk.deposits.crypto.address({ token: 'USDC' }, { onBehalfOf: SUB });
@@ -124,7 +125,7 @@ describe('deposits.crypto — address', () => {
     nock(BASE, { reqheaders: { 'on-behalf-of': SUB } })
       .get('/user/wallet/deposit/crypto/address')
       .query((q) => Object.keys(q).length === 0)
-      .reply(200, { requestId: 'req-a2', success: true, data: addresses });
+      .reply(200, { requestId: 'req-a2', success: true, data: addressResponse });
 
     const sdk = new Skinshark({ apiKey: API_KEY });
     const res = await sdk.deposits.crypto.address({ onBehalfOf: SUB });
