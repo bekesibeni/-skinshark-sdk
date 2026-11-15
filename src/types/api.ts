@@ -67,6 +67,8 @@ export interface StatsResponse {
     gmvCents: number;
     feesEarnedCents: number;
     feesEarned: number;
+    /** Sub-users with a trade in the window; `bySubUser` lists only the top 10. */
+    tradingSubUsers: number;
     spotBalance: number;
     earningsBalance: number;
     currency: string | null;
@@ -174,6 +176,10 @@ export interface TransactionItem {
 export interface TransactionHistory {
   items: TransactionItem[];
   nextCursor: string | null;
+  /** Set only when the request asked for a numbered `page`. */
+  total?: number;
+  page?: number;
+  totalPages?: number;
 }
 
 // ── Deposits — Self-hosted crypto (EVM, Tron, Solana) ───────────────
@@ -337,6 +343,10 @@ export interface PayoutWithdrawalDetail {
 export interface PayoutWithdrawalListResponse {
   items: PayoutWithdrawalDetail[];
   nextCursor: string | null;
+  /** Set only when the request asked for a numbered `page`. */
+  total?: number;
+  page?: number;
+  totalPages?: number;
 }
 
 export interface PayoutWithdrawalListQuery {
@@ -345,6 +355,10 @@ export interface PayoutWithdrawalListQuery {
   forUserId?: string;
   limit?: number;
   cursor?: string;
+  /** A numbered page instead of a cursor: adds `total`, `page` and `totalPages` to the response. */
+  page?: number;
+  /** Free-text search. */
+  q?: string;
 }
 
 // ── Sub-user profile + Steam trade URLs ──────────────────────────────
@@ -797,6 +811,10 @@ export interface TransactionListResponse {
 export interface MerchantTradeListResponse {
   items: Trade[];
   nextCursor: string | null;
+  /** Set only when the request asked for a numbered `page`. */
+  total?: number;
+  page?: number;
+  totalPages?: number;
 }
 
 /**
@@ -925,15 +943,19 @@ export interface ListSubUsersQuery {
   externalId?: string;
 }
 
-export interface ListLedgerQuery {
-  type?: WalletType;
+export interface ListUserLedgerQuery {
+  from?: string;
+  to?: string;
   cursor?: string;
   limit?: number;
+  /** A numbered page instead of a cursor: adds `total`, `page` and `totalPages` to the response. */
+  page?: number;
+  /** Free-text search. */
+  q?: string;
 }
 
-export interface ListUserLedgerQuery {
-  cursor?: string;
-  limit?: number;
+export interface ListLedgerQuery extends ListUserLedgerQuery {
+  type?: WalletType;
 }
 
 export interface ListUserTransactionsQuery {
@@ -954,6 +976,10 @@ export interface ListMerchantTradesQuery {
   to?: string;
   cursor?: string;
   limit?: number;
+  /** A numbered page instead of a cursor: adds `total`, `page` and `totalPages` to the response. */
+  page?: number;
+  /** Free-text search. */
+  q?: string;
 }
 
 export interface ListSubUserTradesQuery {
@@ -967,6 +993,10 @@ export interface ListSubUserTradesQuery {
   to?: string;
   cursor?: string;
   limit?: number;
+  /** A numbered page instead of a cursor: adds `total`, `page` and `totalPages` to the response. */
+  page?: number;
+  /** Free-text search. */
+  q?: string;
 }
 
 export interface SearchQuery {
