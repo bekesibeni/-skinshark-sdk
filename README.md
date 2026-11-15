@@ -59,7 +59,7 @@ Two equivalent forms:
 const u = await sdk.as('user-42');
 await u.market.buy(items, 'order-1');
 await u.wallet.balance();
-await u.deposits.gate.create({ quoteToken, chain: 'TRX' });
+await u.deposits.crypto.address();
 
 // 2) Per-call option — best for one-off calls
 await sdk.market.buy(items, 'order-1', { onBehalfOf: 'user-42' });
@@ -96,10 +96,7 @@ sdk
 ├── tradeUrls.{list,add,update,delete}                          actor-context
 ├── wallet.{balance,transactions}                               actor-context
 ├── deposits
-│   ├── gate.{chains,quote,create}
-│   ├── onramp.{quote,session}
-│   ├── crypto.{address,quote}
-│   └── cancel(id) / resume(id)                                 actor-context
+│   └── crypto.{address,declareVat,quote}                       actor-context
 ├── market
 │   ├── suggest, search, item, prices                           (catalog)
 │   ├── listings, listing
@@ -343,27 +340,11 @@ if (tx2.idempotent) {
 ## Deposits
 
 ```ts
-// Gate Pay (gateway-hosted crypto)
-const chains = await u.deposits.gate.chains();
-const quote = await u.deposits.gate.quote({ currency: 'USDT', amount: '100.00' });
-const dep = await u.deposits.gate.create({ quoteToken: quote.quoteToken, chain: 'TRX' });
-//   → redirect user to dep.whitelabelUrl, or render dep.onChain.address
-
-// Onramp (card payment)
-const session = await u.deposits.onramp.session({
-  payAmount: 50, payCurrency: 'EUR', redirectUrl: 'https://your.app/done',
-});
-//   → redirect user to session.whitelabelUrl
-
 // Self-hosted crypto: EVM, Tron, Solana. `addresses` has one entry per live chain family;
 // Solana opens an account per coin, so name the coin the user picked to list it.
 const addr = await u.deposits.crypto.address({ token: 'USDC' });
 const solana = addr.addresses.find((a) => a.family === 'solana'); // pay `solana.address`
 const cQuote = await u.deposits.crypto.quote({ token: 'USDT', amount: 100 });
-
-// Cancel / resume any in-progress deposit
-await u.deposits.cancel(dep.fundingId);
-await u.deposits.resume(dep.fundingId);
 ```
 
 ## Payouts
@@ -538,7 +519,6 @@ UserStatus      active / suspended / deleted
 WalletStatus    active / suspended / closed
 DepositStatus   initiated / pending / completed / partial / expired / cancelled / refunded / failed
 WalletType      spot / earnings
-DepositMethod   gatepay / onramp / crypto
 TwoFactorMethod email / totp
 
 PayoutWithdrawalStatus  pending_callback / queued / broadcast / confirmed / refunded

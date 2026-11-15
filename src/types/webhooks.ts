@@ -77,6 +77,8 @@ export interface SerializedWebhookDeposit {
   amountUsdCents: number | null;
   confirmations: number;
   sweptAt: string | null;
+  /** Tron: under the minimum, waiting for later deposits on the address to lift it over. */
+  belowMinimum: boolean;
 }
 
 export interface SerializedPayoutWithdrawal {

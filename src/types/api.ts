@@ -1,5 +1,5 @@
 import type {
-  ListingId, TradeId, ItemId, FundingId, DepositId, WithdrawalId, TradeUrlId,
+  ListingId, TradeId, ItemId, WithdrawalId, TradeUrlId,
   WalletId, TransactionId, SubUserUuid, MerchantId, SubUserRef, TradeRef,
 } from './branded.js';
 
@@ -24,9 +24,6 @@ export type TradeType = 'buy' | 'sell';
 /** Stable partner-facing failure code, set on a trade item's `error` when its `status` is `failed` or `declined`. */
 export type TradeFailureCode = 'LISTING_UNAVAILABLE' | 'NO_LISTING_AT_PRICE' | 'PRICE_CHANGED' | 'TRADE_URL_INVALID' | 'STEAM_ACCOUNT_RESTRICTED' | 'BUYER_TRADE_RESTRICTED' | 'OFFER_NOT_ACCEPTED' | 'MARKET_UNAVAILABLE' | 'SELLER_FAILED' | 'PURCHASE_FAILED';
 export type DepositStatus = 'initiated' | 'pending' | 'completed' | 'partial' | 'expired' | 'cancelled' | 'refunded' | 'failed';
-export type DepositMethod = 'gatepay' | 'onramp' | 'crypto';
-export type DepositCurrency = 'USDT' | 'USDC' | 'DAI' | 'BTC' | 'ETH' | 'SOL';
-export type OnrampPayCurrency = 'USD' | 'EUR' | 'GBP';
 export type CryptoEvmChain = 'ethereum' | 'base' | 'arbitrum' | 'optimism' | 'bsc';
 export type CryptoChain = CryptoEvmChain | 'tron' | 'solana';
 export type CryptoAddressFamily = 'evm' | 'tron' | 'solana';
@@ -184,90 +181,6 @@ export interface TransactionItem {
 export interface TransactionHistory {
   items: TransactionItem[];
   nextCursor: string | null;
-}
-
-// ── Deposits — Gate Pay ──────────────────────────────────────────────
-export interface DepositChainsResponse {
-  currencies: Array<{
-    currency: DepositCurrency;
-    chains: string[];
-    isStable: boolean;
-    minDepositUsd: number;
-  }>;
-}
-
-export interface DepositQuoteBody {
-  currency: DepositCurrency;
-  /** Decimal USD amount, e.g. "100.00". */
-  amount: string;
-}
-
-export interface DepositQuoteResponse {
-  token: DepositCurrency;
-  currency: Currency;
-  payAmountToken: number;
-  receiveAmountUsd: number;
-  receiveAmount: number;
-  fee: number;
-  exchangeRate: number;
-  quoteToken: string;
-  expiresIn: string;
-}
-
-export interface CreateDepositBody {
-  quoteToken: string;
-  chain: string;
-}
-
-export interface CreateDepositResponse {
-  fundingId: FundingId;
-  status: DepositStatus;
-  currency: Currency;
-  payAmountToken: number;
-  receiveAmountUsd: number;
-  receiveAmount: number;
-  exchangeRate: number;
-  fee: number;
-  expireTime: number | null;
-  whitelabelUrl: string | null;
-  onChain: {
-    network: string;
-    token: DepositCurrency;
-    address: string;
-  };
-}
-
-// ── Deposits — On-ramp ───────────────────────────────────────────────
-export interface OnrampQuoteBody {
-  payAmount?: number;
-  receiveAmount?: number;
-  payCurrency: OnrampPayCurrency;
-}
-
-export interface OnrampQuoteResponse {
-  currency: Currency;
-  payAmount: number;
-  receiveAmount: number;
-  receiveAmountUsd: number;
-  payCurrency: OnrampPayCurrency;
-  exchangeRate: number;
-  fees: { onrampFee: number; clientFee: number; gatewayFee: number; gasFee: number };
-}
-
-export interface OnrampSessionBody extends OnrampQuoteBody {
-  redirectUrl?: string;
-}
-
-export interface OnrampSessionResponse {
-  fundingId: FundingId;
-  status: 'initiated' | 'completed' | 'failed';
-  currency: Currency;
-  payAmount: number;
-  receiveAmount: number;
-  receiveAmountUsd: number;
-  payCurrency: OnrampPayCurrency;
-  exchangeRate: number;
-  whitelabelUrl: string;
 }
 
 // ── Deposits — Self-hosted crypto (EVM, Tron, Solana) ───────────────
@@ -439,22 +352,6 @@ export interface PayoutWithdrawalListQuery {
   forUserId?: string;
   limit?: number;
   cursor?: string;
-}
-
-// ── Deposit cancel/resume ────────────────────────────────────────────
-export interface CancelDepositResponse {
-  depositId: DepositId;
-  status: DepositStatus;
-}
-
-export interface ResumeDepositResponse {
-  fundingId: FundingId;
-  status: DepositStatus;
-  method: DepositMethod;
-  currency: Currency;
-  amount: number;
-  whitelabelUrl: string | null;
-  onChain: { network: string; token: string; address: string } | null;
 }
 
 // ── Sub-user profile + Steam trade URLs ──────────────────────────────

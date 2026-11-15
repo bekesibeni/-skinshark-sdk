@@ -4,7 +4,6 @@ type Brand<T, B extends string> = T & { readonly [__brand]: B };
 export type ListingId = Brand<string, 'ListingId'>;
 export type TradeId = Brand<string, 'TradeId'>;
 export type ItemId = Brand<string, 'ItemId'>;
-export type FundingId = Brand<string, 'FundingId'>;
 export type DepositId = Brand<string, 'DepositId'>;
 export type WithdrawalId = Brand<string, 'WithdrawalId'>;
 export type TradeUrlId = Brand<string, 'TradeUrlId'>;
