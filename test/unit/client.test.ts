@@ -85,8 +85,7 @@ describe('On-Behalf-Of injection', () => {
       .reply(200, {
         requestId: 'req-4', success: true,
         data: {
-          buyFeeBps: 200, childDefaultFeeBps: null,
-          globalDefaultFeeBps: 100, effectiveChildFeeBps: 100,
+          buyFeeBps: 200, sellFeeBps: 0,
         },
       });
 
@@ -155,7 +154,6 @@ describe('sdk.as(id)', () => {
     steamId: '76561199000000000',
     externalId: 'ext-42',
     status: 'active',
-    feeBps: 100,
     createdAt: '2026-01-01T00:00:00Z',
     wallet: { type: 'spot', status: 'active', currency: 'USD', balance: 100 },
     ...overrides,
@@ -175,7 +173,6 @@ describe('sdk.as(id)', () => {
     expect(u.balance).toBe(100);
     expect(u.steamId).toBe('76561199000000000');
     expect(u.status).toBe('active');
-    expect(u.feeBps).toBe(100);
   });
 
   it('rejects when sub-user is not found', async () => {

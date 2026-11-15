@@ -51,7 +51,6 @@ export interface LoadBookOptions {
 }
 
 export interface LoadedBook extends BookPosition {
-  feeBps: number;
   level: BookDataLevel;
   listings: Map<string, BookListing>;
 }
@@ -187,7 +186,7 @@ export async function loadBook(exp: BookExportResponse, opts: LoadBookOptions = 
     });
   });
 
-  return { epoch: exp.epoch, seq: exp.seq, feeBps: exp.feeBps, level: exp.level, listings };
+  return { epoch: exp.epoch, seq: exp.seq, level: exp.level, listings };
 }
 
 /** GET /market/export, honouring `ifNoneMatch`: a 304 answers null. */

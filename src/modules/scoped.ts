@@ -32,7 +32,6 @@ export class ScopedClient {
   currency: Currency | null;
   balance: number;
   status: UserStatus;
-  feeBps: number | null;
 
   readonly profile: ProfileModule;
   readonly tradeUrls: TradeUrlsModule;
@@ -53,7 +52,6 @@ export class ScopedClient {
     this.email = snapshot.email;
     this.steamId = snapshot.steamId;
     this.status = snapshot.status;
-    this.feeBps = snapshot.feeBps;
 
     this.currency = snapshot.wallet?.currency ?? null;
     this.balance = snapshot.wallet?.balance ?? 0;
@@ -78,7 +76,6 @@ export class ScopedClient {
     this.email = fresh.email;
     this.steamId = fresh.steamId;
     this.status = fresh.status;
-    this.feeBps = fresh.feeBps;
     this.currency = fresh.wallet?.currency ?? null;
     this.balance = fresh.wallet?.balance ?? 0;
   }

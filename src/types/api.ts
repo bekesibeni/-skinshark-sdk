@@ -43,12 +43,10 @@ export interface MerchantProfile {
   roles: string[];
   twoFactorEnabled: boolean;
   twoFactorMethod: string | null;
-  feeBps: number;
-  /** Merchant's cut on each sub-user buy, on top of the sub-user's feeBps. */
+  /** Your cut on each sub-user buy, added to what they pay; paid into your earnings wallet. */
   buyFeeBps: number;
-  /** Merchant's cut on each sub-user sell, taken off the payout quote; paid once the sell completes. */
+  /** Your cut on each sub-user sell, taken off the payout quote; paid once the sell completes. */
   sellFeeBps: number;
-  childDefaultFeeBps: number | null;
   wallets: {
     spot: { currency: string; balance: number } | null;
     earnings: { currency: string; balance: number } | null;
@@ -56,12 +54,10 @@ export interface MerchantProfile {
   createdAt: string;
 }
 
+/** Your own cuts on your sub-users' trades, paid into your earnings wallet. */
 export interface FeesResponse {
   buyFeeBps: number;
   sellFeeBps: number;
-  childDefaultFeeBps: number | null;
-  globalDefaultFeeBps: number;
-  effectiveChildFeeBps: number;
 }
 
 export interface StatsResponse {
@@ -95,7 +91,6 @@ export interface SubUserListItem {
   steamId: string | null;
   externalId: string | null;
   status: UserStatus;
-  feeBps: number | null;
   currency: Currency | null;
   balance: number;
   createdAt: string;
@@ -122,7 +117,6 @@ export interface CreateSubUserResponse {
   steamId: string | null;
   externalId: string | null;
   status: UserStatus;
-  feeBps: number | null;
   createdAt: string;
   currency: Currency;
   /** True when the response replays a prior create with the same externalId. */
@@ -135,7 +129,6 @@ export interface SubUserResponse {
   steamId: string | null;
   externalId: string | null;
   status: UserStatus;
-  feeBps: number | null;
   createdAt: string;
   wallet: {
     type: WalletType;
@@ -633,8 +626,6 @@ export interface BookExportResponse {
   seq: number;
   builtAt: string;
   listings: number;
-  /** The fee tier every price in the build carries. */
-  feeBps: number;
   level: BookDataLevel;
   /** The build's shards. Each line is a whole listing at your level, price fee-inclusive ("12.34"). */
   files: BookShardLink[];
@@ -658,7 +649,6 @@ export interface BookHello {
   epoch: string | null;
   seq: number;
   level: BookDataLevel;
-  feeBps: number;
   /** Whether `listings` may be subscribed without naming items. */
   firehose: boolean;
   /** Most items one subscribe may name. */

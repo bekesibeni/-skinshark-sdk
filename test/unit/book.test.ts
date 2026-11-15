@@ -55,7 +55,7 @@ class FakeSocket {
   }
 
   hello(over: Record<string, unknown> = {}) {
-    this.json({ type: 'hello', epoch: '100', seq: 5, level: 'full', feeBps: 300, firehose: true, itemCap: 1000, ...over });
+    this.json({ type: 'hello', epoch: '100', seq: 5, level: 'full', firehose: true, itemCap: 1000, ...over });
   }
 }
 
@@ -100,7 +100,6 @@ function exportOf(epoch: string, seq: number, files: BookShardLink[]): BookExpor
     seq,
     builtAt: '2026-10-29T10:00:00.000Z',
     listings: 3,
-    feeBps: 300,
     level: 'full',
     files,
     expiresAt: '2026-10-29T10:15:00.000Z',
@@ -167,7 +166,7 @@ describe('loadBook', () => {
     const s = buildShards();
     const book = await loadBook(exportOf('100', 5, s.files), { fetch: s.fetch, concurrency: 2 });
 
-    expect(book).toMatchObject({ epoch: '100', seq: 5, feeBps: 300, level: 'full' });
+    expect(book).toMatchObject({ epoch: '100', seq: 5, level: 'full' });
     expect(book.listings.size).toBe(3);
     expect(book.listings.get(L1)).toEqual({
       id: L1, itemId: ITEM_A, name: 'Knife', phase: 'Ruby', priceCents: 10025, instant: true, detail: { wear: 0.01, assetId: '44001' },

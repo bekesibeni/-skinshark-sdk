@@ -78,7 +78,6 @@ u.steamId
 u.currency    // 'USD' | null
 u.balance     // spot wallet snapshot
 u.status      // 'active' | 'suspended' | 'deleted'
-u.feeBps
 await u.refresh();   // re-fetch and update fields
 ```
 

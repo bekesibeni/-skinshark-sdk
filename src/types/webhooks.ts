@@ -113,7 +113,8 @@ export interface TradeRefundInfo {
 
 export interface TradeEventData {
   trade: Trade;
-  settlement?: { houseFeeCents: number; merchantFeeCents: number };
+  /** Your own cut on the trade, paid into your earnings wallet. */
+  settlement?: { merchantFeeCents: number };
   refund?: TradeRefundInfo;
 }
 

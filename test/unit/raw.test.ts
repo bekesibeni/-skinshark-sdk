@@ -98,7 +98,7 @@ describe('sdk.raw — untyped endpoints', () => {
         data: {
           id: '0199aaaa-bbbb-7ccc-8ddd-eeeeffff0000',
           externalId: 'customer-42', email: null, steamId: null,
-          status: 'active', feeBps: 100, wallet: { currency: 'USD', balance: 12 },
+          status: 'active', wallet: { currency: 'USD', balance: 12 },
           createdAt: '2026-01-01T00:00:00Z',
         },
       });
