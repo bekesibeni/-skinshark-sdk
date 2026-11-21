@@ -103,7 +103,8 @@ sdk
 │   ├── quickBuy(body, externalId?, opts?)
 │   ├── watch(handlers, opts?) → { watch, unwatch, close }       live listing state (WebSocket)
 │   ├── removals(handlers, opts?) → { close }                   every removal, merchant only
-│   ├── export / loadExport / stream / syncExport               full-depth export + stream, merchant only
+│   ├── export / loadExport / stream / syncExport               pool export + stream, merchant only
+│   ├── pool / syncPool                                          the pool read live from Redis, merchant only
 │   ├── sell.{prices,inventory,create(items, externalId?, opts?)}  sell to a SkinShark bot
 │   └── trades.{list,get,cancelItem,cancel}                     actor's own trades
 ├── raw.{get,post,put,patch,delete,request}                     untyped escape hatch
@@ -252,9 +253,10 @@ Both use Node's global `WebSocket` (Node 22+). Pass `{ WebSocket }` from the
 
 ## Market export and stream
 
-Merchants with the market-data entitlement can hold the whole combined market: a full-depth export
+Merchants with the market-data entitlement can hold the market's pool: the 100 cheapest listings
+of every item and Doppler phase (at least 30 instant when the item has that many), as an export
 (gzipped NDJSON shards on short-lived links) plus a websocket of one-second frames that resumes
-from the export's `(epoch, seq)`. Prices are fee-inclusive for your tier, in integer cents
+from the export's `(epoch, seq)`, or read live from Redis (below). Prices are fee-inclusive for your tier, in integer cents
 (`priceCents`); detail (wear, seed, stickers, asset id…) depends on your level.
 
 The simplest form keeps a `Map<listingId, BookListing>` current on its own: export, load (bytes,
@@ -301,6 +303,31 @@ jump is only treated as a gap (and reconnected over) when you take `prices` plus
 `listings` firehose, because the server skips frames that hold nothing for a filtered
 subscription. `stream.subscribe(channels, items)` changes the subscription in place. The stream
 host defaults to `wss://stream.<api host without "api.">`; pass `url` to override.
+
+### The pool from Redis
+
+`sdk.market.pool()` returns your read-only Redis login (`url`, `keys`, …). `syncPool` does the rest:
+it waits for your prices to be ready, loads every item, follows the stream, and reloads when the
+pool is refilled, when the stream was trimmed past it, or after a login change. Pass a Redis client
+class; the SDK has no Redis dependency of its own.
+
+```ts
+import { Redis } from 'ioredis';
+
+const pool = sdk.market.syncPool(
+  {
+    onUpsert: (l) => console.log(l.id, l.price),  // a listing entered the pool or changed
+    onRemove: (id) => console.log('gone', id),
+  },
+  { Redis },
+);
+await pool.ready;
+const l = pool.listings.get(listingId); // { id, itemId, itemKey, name, delivery, price, wear?, … }
+pool.close();
+```
+
+Rotate the Redis password from the dashboard; the next read after a rotation fetches the new
+login on its own.
 
 ## Creating sub-users
 

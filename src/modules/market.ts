@@ -13,6 +13,13 @@ import {
   syncBook,
 } from './book.js';
 import {
+  poolAccess,
+  type SyncedPool,
+  type SyncPoolHandlers,
+  type SyncPoolOptions,
+  syncPool,
+} from './bookPool.js';
+import {
   type BookStream,
   type BookStreamHandlers,
   type BookStreamOptions,
@@ -38,6 +45,7 @@ import type {
   SellItem, SellBody, SellResponse, SellInventory, SellInventoryQuery,
   SellPricesQuery, SellPricesResponse,
   BookExportResponse,
+  PoolAccessResponse,
 } from '../types/api.js';
 import type { ListingId, ItemId, TradeRef } from '../types/branded.js';
 
@@ -142,7 +150,7 @@ export class MarketModule {
   }
 
   /**
-   * GET /market/export — signed links to the latest full-depth build for your fee tier and level.
+   * GET /market/export — signed links to the latest build of the pool for your fee tier and level.
    * Merchant only, with the market-data entitlement. `ifNoneMatch` makes a 304 answer null.
    */
   export(opts?: BookExportOptions): Promise<BookExport | null> {
@@ -165,6 +173,22 @@ export class MarketModule {
   /** A self-maintaining copy of the market: export + load + stream, reloading on every resync. */
   syncExport(handlers: SyncBookHandlers = {}, opts?: SyncBookOptions): SyncedBook {
     return syncBook(this.http, handlers, opts);
+  }
+
+  /**
+   * GET /market/pool — a read-only login to the pool Redis: the cheapest 100 listings of every
+   * item and phase, priced for you. Merchant only, with the market-data entitlement.
+   */
+  pool(opts?: RequestOptions): Promise<PoolAccessResponse> {
+    return poolAccess(this.http, opts);
+  }
+
+  /**
+   * A live copy of the pool read from Redis: login, load, then the stream. Pass a Redis client
+   * class, e.g. `{ Redis }` from `ioredis`.
+   */
+  syncPool(handlers: SyncPoolHandlers, opts: SyncPoolOptions): SyncedPool {
+    return syncPool(this.http, handlers, opts);
   }
 
   /** Type-ahead suggestions for catalog items. */

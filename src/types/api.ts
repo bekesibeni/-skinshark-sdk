@@ -647,6 +647,36 @@ export interface BookExportResponse {
   stream: { path: string; encodings: BookStreamEncoding[] };
 }
 
+/** GET /market/pool: a read-only login to the pool Redis, priced for your account. */
+export interface PoolAccessResponse {
+  /** `rediss://user:password@host:port`: connect with it as is, with no INFO-based ready check. */
+  url: string;
+  host: string;
+  port: number;
+  tls: boolean;
+  username: string;
+  password: string;
+  level: BookDataLevel;
+  /** Most listings held per item and phase. */
+  depth: number;
+  /** Instant listings held per item and phase when it has that many. */
+  instantMin: number;
+  keys: {
+    /** Hash: item key → item JSON. */
+    items: string;
+    /** Prefix: + item key is a hash of listing id → listing JSON at your level. */
+    rows: string;
+    /** Prefix: + item key is a hash of listing id → your price ("12.34"). */
+    prices: string;
+    /** Stream: `type` (item.add, price.update, item.remove) and `data` `{ id, itemKey }`. */
+    stream: string;
+    /** Hash: `t`, `frozen`, `depth`, `instantMin`, `gen`. */
+    state: string;
+    /** Hash: `ready` is `1` once your prices are complete. */
+    meta: string;
+  };
+}
+
 /** Per-listing detail. Minimal: wear and seed. Extended adds paint index and stickers; full adds the rest. */
 export interface BookDetail {
   wear?: number;

@@ -221,7 +221,7 @@ export async function exportBook(
 }
 
 /**
- * Keeps a full-depth copy of the partner book: export, load, then the stream from the build's
+ * Keeps a copy of the partner book's pool: export, load, then the stream from the build's
  * position. A resync reloads (retrying `EXPORT_NOT_READY` while the new epoch's build lands) and
  * resumes from the new build.
  */

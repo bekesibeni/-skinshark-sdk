@@ -36,6 +36,14 @@ export type {
   BookPosition,
   WireBookFrame,
 } from './modules/bookCodec.js';
+export type {
+  PoolListing,
+  PoolRedisClient,
+  PoolRedisConstructor,
+  SyncedPool,
+  SyncPoolHandlers,
+  SyncPoolOptions,
+} from './modules/bookPool.js';
 export { decodeStreamMessage } from './modules/bookStream.js';
 export type { BookStream, BookStreamHandlers, BookStreamOptions } from './modules/bookStream.js';
 
