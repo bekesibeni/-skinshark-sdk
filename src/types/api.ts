@@ -1046,6 +1046,40 @@ export interface SearchQuery {
   limit?: number;
 }
 
+/** What a custom search can weigh. Entries with no data for a field score 0 on it. */
+export type SearchWeight = 'price' | 'liquidity' | 'popularity' | 'discount' | 'listings';
+
+/** Lists match any of their values, up to 50. Prices are in dollars, fee included. */
+export interface CustomSearchFilters {
+  weapon?: string | string[];
+  rarity?: string | string[];
+  wear?: string | string[];
+  category?: string | string[];
+  item_type?: string | string[];
+  collection?: string | string[];
+  tags?: ('Normal' | 'StatTrak' | 'Souvenir')[];
+  paint_index?: number;
+  phase?: DopplerPhase;
+  min_price?: number;
+  max_price?: number;
+  min_listings?: number;
+}
+
+export interface CustomSearchBody {
+  q?: string;
+  /**
+   * The order: each field's percentile among the matching entries times its weight (-10 to 10),
+   * summed, highest first. A negative weight prefers low values. `{ price: 1 }` is highest to lowest.
+   * Omit for the default order.
+   */
+  weights?: Partial<Record<SearchWeight, number>>;
+  /** Item ids shown first, in this order, up to 100. They still have to match the filters. */
+  pinned?: string[];
+  filters?: CustomSearchFilters;
+  page?: number;
+  limit?: number;
+}
+
 export interface MarketPricesQuery {
   page?: number;
   /** 1–500 per page, or -1 to return the whole catalog in one response. */

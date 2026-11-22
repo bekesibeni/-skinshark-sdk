@@ -97,7 +97,7 @@ sdk
 ├── deposits
 │   └── crypto.{address,declareVat,quote}                       actor-context
 ├── market
-│   ├── suggest, search, item, prices                           (catalog)
+│   ├── suggest, search, customSearch, item, prices             (catalog)
 │   ├── listings, listing
 │   ├── buy(items, externalId?, opts?)                          externalId doubles as idempotency key
 │   ├── quickBuy(body, externalId?, opts?)

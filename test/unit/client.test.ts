@@ -105,6 +105,25 @@ describe('On-Behalf-Of injection', () => {
     const sdk = new Skinshark({ apiKey: API_KEY });
     await sdk.market.search({ q: 'AK' }, { onBehalfOf: 'user_42' });
   });
+
+  it('posts a custom search order as JSON for the sub-user', async () => {
+    const order = {
+      weights: { liquidity: 0.4, price: 0.6 },
+      pinned: ['7191cc0324277b0d'],
+      filters: { weapon: ['AWP', 'SSG 08'], min_price: 50 },
+      page: 2,
+    };
+    nock(BASE, { reqheaders: { 'on-behalf-of': 'user_42' } })
+      .post('/market/search', order)
+      .reply(200, {
+        requestId: 'req-6', success: true,
+        data: { items: [], total: 7, page: 2, limit: 50, totalPages: 1 },
+      });
+
+    const sdk = new Skinshark({ apiKey: API_KEY });
+    const found = await sdk.market.customSearch(order, { onBehalfOf: 'user_42' });
+    expect(found.total).toBe(7);
+  });
 });
 
 describe('Retry behavior', () => {
