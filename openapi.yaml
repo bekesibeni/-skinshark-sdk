@@ -1769,7 +1769,7 @@ components:
       description: |
         Authenticated but not authorized. `key` is one of `FORBIDDEN`,
         `ACCOUNT_SUSPENDED`, `ACCOUNT_DELETED`, `API_KEY_IP_DENIED`,
-        `USER_NOT_OWNED`, `EMAIL_NOT_VERIFIED`. `requireMerchant` routes
+        `EMAIL_NOT_VERIFIED`. `requireMerchant` routes
         return `FORBIDDEN` when `On-Behalf-Of` is set (sub-user lacks the
         merchant role).
       content:
@@ -2037,7 +2037,7 @@ paths:
 
         Common error keys:
         - `INSUFFICIENT_BALANCE` (1500)
-        - `IDEMPOTENCY_KEY_REQUIRED` (1511) / `IDEMPOTENCY_CONFLICT` (1510)
+        - `IDEMPOTENCY_KEY_REQUIRED` (1511)
       parameters:
         - { name: id, in: path, required: true, schema: { type: string, minLength: 1, maxLength: 128 } }
         - { $ref: '#/components/parameters/IdempotencyKey' }
@@ -2371,8 +2371,7 @@ paths:
 
         Server resolves the SteamID and persona via Steam — request can fail with
         `TRADEURL_INVALID_TOKEN` (1413) if the trade URL is invalid, expired, or the
-        Steam profile / inventory is private. `TRADEURL_ESCROW` (1414) if the account
-        has trade hold enabled.
+        Steam profile / inventory is private.
       parameters:
         - { $ref: '#/components/parameters/OnBehalfOf' }
       requestBody:

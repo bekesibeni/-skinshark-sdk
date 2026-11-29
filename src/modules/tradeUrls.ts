@@ -11,7 +11,7 @@ export class TradeUrlsModule {
     return this.http.request<TradeUrlListResponse>('GET', 'user/settings/tradeurls', { opts });
   }
 
-  /** Server resolves Steam profile + persona; can fail with TRADEURL_INVALID_TOKEN / TRADEURL_ESCROW. */
+  /** Server resolves Steam profile + persona; can fail with TRADEURL_INVALID_TOKEN. */
   add(body: AddTradeUrlBody, opts?: RequestOptions): Promise<TradeUrlResponse> {
     return this.http.request<TradeUrlResponse>('POST', 'user/settings/tradeurls', { body, opts });
   }

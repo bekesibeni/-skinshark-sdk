@@ -15,7 +15,7 @@ import { RawModule } from './raw.js';
  * via a default-injecting HttpClient proxy. Resolved at bind time via
  * `GET /merchant/users/{id}`, which validates ownership and gives us the
  * canonical UUID, externalId, and current snapshot. Throws SkinsharkError
- * (USER_NOT_FOUND / USER_NOT_OWNED) if the ref is bogus.
+ * (USER_NOT_FOUND) if the ref is bogus.
  *
  * Exposes only the actor-context surface — merchant-only modules (account,
  * users, trades aggregate) are absent because the API rejects On-Behalf-Of

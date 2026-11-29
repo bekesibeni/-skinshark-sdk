@@ -66,7 +66,7 @@ await sdk.market.buy(items, 'order-1', { onBehalfOf: 'user-42' });
 ```
 
 `sdk.as(id)` validates ownership at bind time (hits `GET /merchant/users/{id}`)
-and throws `SkinsharkError` with key `USER_NOT_FOUND` or `USER_NOT_OWNED` if
+and throws `SkinsharkError` with key `USER_NOT_FOUND` if
 the ref is bogus or belongs to a different merchant. Resolved fields are cached
 on the returned client:
 

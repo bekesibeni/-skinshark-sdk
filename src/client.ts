@@ -58,7 +58,7 @@ export class Skinshark {
   /**
    * Resolve a sub-user (UUID or externalId) and return a scoped client.
    * Validates ownership via GET /merchant/users/{id}.
-   * Throws SkinsharkError (USER_NOT_FOUND / USER_NOT_OWNED) if the ref is bogus
+   * Throws SkinsharkError (USER_NOT_FOUND) if the ref is bogus
    * or belongs to a different merchant.
    */
   as(ref: string): Promise<ScopedClient> {
