@@ -29,15 +29,7 @@ export type ItemEventType =
   | 'item.declined'
   | 'item.reverted';
 
-export type DepositEventType =
-  | 'deposit.initiated'
-  | 'deposit.pending'
-  | 'deposit.completed'
-  | 'deposit.partial'
-  | 'deposit.expired'
-  | 'deposit.failed'
-  | 'deposit.refunded'
-  | 'deposit.cancelled';
+export type DepositEventType = 'deposit.pending' | 'deposit.completed' | 'deposit.failed';
 
 // `approval` is the synchronous, signed pre-broadcast call — respond 2xx to release funds, 4xx to
 // reject. The rest are async lifecycle notifications; `refunded` is the single terminal failure event.
