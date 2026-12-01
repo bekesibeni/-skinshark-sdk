@@ -17,6 +17,15 @@ export type PoolRedisConstructor = new (
   options: { enableReadyCheck: boolean; maxRetriesPerRequest: number | null; lazyConnect?: boolean },
 ) => PoolRedisClient;
 
+export interface PoolSticker {
+  name: string;
+  marketHashName: string;
+  /** Position on the item, from 0. */
+  slot: number;
+  /** Empty when the catalog has no icon for it. */
+  iconUrl: string;
+}
+
 /** One pooled listing, joined from its item, its row and your price. */
 export interface PoolListing {
   id: string;
@@ -42,7 +51,7 @@ export interface PoolListing {
   wear?: string;
   paintSeed?: number;
   paintIndex?: number;
-  stickers?: { name: string }[];
+  stickers?: PoolSticker[];
   assetId?: string;
   previewToken?: string;
   revertRefundPercent?: number;

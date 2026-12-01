@@ -40,6 +40,7 @@ export type {
   PoolListing,
   PoolRedisClient,
   PoolRedisConstructor,
+  PoolSticker,
   SyncedPool,
   SyncPoolHandlers,
   SyncPoolOptions,
