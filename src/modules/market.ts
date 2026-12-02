@@ -86,7 +86,7 @@ export class MarketTradesModule {
       .then((r) => (Array.isArray(r) ? r : [r]));
   }
 
-  /** Best-effort — marketplace must accept the cancel; check response.status.
+  /** Best-effort — the seller's side must accept the cancel; check response.status.
    *  `itemId` is `TradeItem.id` or your own per-item `externalId`. */
   cancelItem(tradeId: TradeRef, itemId: string, opts?: RequestOptions): Promise<CancelItemResponse> {
     return this.http.request<CancelItemResponse>(
@@ -211,8 +211,8 @@ export class MarketModule {
     return this.http.request<MarketPricesResponse>('GET', 'market/prices', { query, opts });
   }
 
-  /** Live-market browse page: top-of-book blocks ordered most-liquid then priciest, after fee.
-   *  Each block carries `prices` per source instead of a flat `price`; `sources` reports lane health. */
+  /** Live-market browse page: top-of-book blocks ordered most-liquid then priciest, each with one
+   *  fee-inclusive `price`. */
   live(query?: MarketLiveQuery, opts?: RequestOptions): Promise<MarketFeedResponse> {
     return this.http.request<MarketFeedResponse>('GET', 'market', { query, opts });
   }
@@ -231,12 +231,12 @@ export class MarketModule {
     return marketRemovals(this.http, handlers, opts);
   }
 
-  /** Item detail with per-marketplace price + count overview. */
+  /** Item detail: floor price, listing counts and Steam price. */
   item(itemId: ItemId | string, opts?: RequestOptions): Promise<ItemDetailResponse> {
     return this.http.request<ItemDetailResponse>('GET', `market/items/${encodeURIComponent(itemId)}`, { opts });
   }
 
-  /** Live cross-marketplace offers for an item. */
+  /** Live listings for an item. */
   listings(
     itemId: ItemId | string,
     query?: ListListingsQuery,

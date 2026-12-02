@@ -19,7 +19,7 @@ export type TwoFactorMethod = 'email' | 'totp';
 export type WalletType = 'spot' | 'earnings' | 'vat';
 export type WalletStatus = 'active' | 'suspended' | 'closed';
 export type TradeStatus = 'initiated' | 'pending' | 'active' | 'hold' | 'completed' | 'failed' | 'canceled' | 'declined' | 'reverted';
-/** `buy` = purchased from a marketplace; `sell` = sold to a SkinShark bot for a payout. */
+/** `buy` = purchased on the market; `sell` = sold to a SkinShark bot for a payout. */
 export type TradeType = 'buy' | 'sell';
 /** Stable partner-facing failure code, set on a trade item's `error` when its `status` is `failed` or `declined`. */
 export type TradeFailureCode = 'LISTING_UNAVAILABLE' | 'NO_LISTING_AT_PRICE' | 'PRICE_CHANGED' | 'TRADE_URL_INVALID' | 'STEAM_ACCOUNT_RESTRICTED' | 'BUYER_TRADE_RESTRICTED' | 'OFFER_NOT_ACCEPTED' | 'MARKET_UNAVAILABLE' | 'SELLER_FAILED' | 'PURCHASE_FAILED';
@@ -496,18 +496,18 @@ export interface ItemDetail {
   phases?: Array<{ name: string; iconUrl: string | null }>;
   price: number | null;
   listingsCount: number | null;
+  instantListingsCount: number | null;
   steamPrice: number | null;
 }
 
 export interface ItemDetailResponse {
   item: ItemDetail;
-  offersOverview?: Record<string, { price: number | null; listingsCount: number | null }>;
 }
 
 // ── Listings ─────────────────────────────────────────────────────────
 export interface MarketListing {
   id: ListingId;
-  /** Steam asset id of the listed item; null when the marketplace doesn't supply one. */
+  /** Steam asset id of the listed item; null when the listing carries none. */
   assetId: string | null;
   classId: string | null;
   instanceId: string | null;
@@ -539,7 +539,7 @@ export interface MarketListing {
   /**
    * Bare hex inspect token (replaces the old `inspectUrl`). Rebuild the in-game
    * link as `steam://run/730//+csgo_econ_action_preview%20${previewToken}`.
-   * Null when the marketplace supplied no link and one couldn't be synthesized.
+   * Null when the listing carries no link and one couldn't be synthesized.
    */
   previewToken: string | null;
   delivery?: string;
@@ -562,31 +562,18 @@ export interface ListingsResponse {
 }
 
 // ── Live market feed (GET /market) ───────────────────────────────────
-export interface MarketFeedPrice {
+/** A listing minus buy-flow pricing, with one fee-inclusive price. */
+export type MarketFeedBlock = Omit<MarketListing, 'price' | 'referencePrice'> & {
   /** Decimal USD as a string, e.g. "5.42". */
   price: string;
   updatedAt: string;
-}
-
-/** A listing minus buy-flow pricing, priced per source that carries it. */
-export type MarketFeedBlock = Omit<MarketListing, 'price' | 'referencePrice'> & {
-  /** Keyed by marketplace id. In practice one entry — a listing id encodes its market. */
-  prices: Record<string, MarketFeedPrice>;
 };
-
-export interface MarketFeedSourceHealth {
-  /** False when the source's mirror went stale; the lane freezes rather than draining. */
-  fresh: boolean;
-  lastProjectedAt: number | null;
-}
 
 export interface MarketFeedResponse {
   items: MarketFeedBlock[];
   total: number;
   page: number;
   limit: number;
-  /** Per-marketplace lane health, so you can tell "no listings" from "source frozen". */
-  sources: Record<string, MarketFeedSourceHealth>;
 }
 
 
@@ -783,7 +770,7 @@ export interface TradeItem {
   offerId?: string;
   /** Set when `status` is `failed` or `declined` — one of the stable TradeFailureCode values. */
   error?: TradeFailureCode;
-  /** Raw marketplace reason for debugging (e.g. "market:ITEM_SOLD item already sold"). Not stable — don't switch on it. */
+  /** Raw reason for debugging, with no market named (e.g. "market:ITEM_SOLD item already sold"). Not stable — don't switch on it. */
   errorDetail?: string;
   /**
    * Quick buys only. On a `failed` item whose book moved above your `maxPrice` before it filled: the

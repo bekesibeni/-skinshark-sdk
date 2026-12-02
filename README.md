@@ -209,18 +209,11 @@ const all = await sdk.market.prices({ limit: -1 });
 ```ts
 // Live-market browse page: top-of-book blocks, most-liquid then priciest,
 // with the sub-user's fee applied. Each block's `id` is buyable via
-// `market.buy`. Page through it — `limit` is 1–100.
+// `market.buy`. Page through it — `limit` is 1–1000.
 const feed = await sdk.market.live({ page: 1, limit: 100 });
 for (const block of feed.items) {
-  // No flat `price`: a block is priced per source that carries it (in
-  // practice one, since a listing id encodes its marketplace).
-  for (const [marketplace, p] of Object.entries(block.prices)) {
-    console.log(block.id, block.marketHashName, marketplace, p.price, p.updatedAt);
-  }
+  console.log(block.id, block.marketHashName, block.price, block.updatedAt);
 }
-
-// Lane health, so an empty page reads as "frozen source" not "nothing listed".
-console.log(feed.sources);
 ```
 
 ### Watching listings
@@ -500,7 +493,7 @@ On a `failed` or `declined` item, `error` is one of `LISTING_UNAVAILABLE`, `PRIC
 `PURCHASE_FAILED`, `NO_LISTING_AT_PRICE`, `BUYER_TRADE_RESTRICTED`,
 `OFFER_NOT_ACCEPTED` (the buyer declined or ignored the Steam offer),
 `SELLER_FAILED` (bought, but the seller never delivered — buy again). The optional
-`errorDetail` carries the raw marketplace reason for debugging — treat it as
+`errorDetail` carries the raw reason for debugging, with no market named — treat it as
 opaque, don't branch on it.
 
 ## Cancelling

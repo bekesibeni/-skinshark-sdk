@@ -127,41 +127,41 @@ describe('sdk.raw.fetch — envelope-free routes', () => {
   // JSON.parse dies on line 2. Reading them at all depends on this path staying envelope-free.
   it('returns a gzipped NDJSON body undecoded, with headers', async () => {
     const body = [
-      JSON.stringify({ lane: 'eco-topbook', version: 7 }),
+      JSON.stringify({ lane: 'topbook', version: 7 }),
       JSON.stringify({ id: 'a', price: 1.5 }),
       '',
     ].join('\n');
 
     nock(BASE, { reqheaders: { 'api-key': API_KEY, accept: 'application/x-ndjson' } })
-      .get('/market/exports/eco-topbook')
+      .get('/market/exports/topbook')
       .reply(200, gzipSync(Buffer.from(body)), {
         'content-type': 'application/x-ndjson',
         'content-encoding': 'gzip',
-        etag: '"eco-topbook-7"',
+        etag: '"topbook-7"',
       });
 
     const sdk = new Skinshark({ apiKey: API_KEY });
     const res = await sdk.raw.fetch({
-      path: '/market/exports/eco-topbook',
+      path: '/market/exports/topbook',
       opts: { headers: { accept: 'application/x-ndjson' } },
     });
 
     expect(res.status).toBe(200);
-    expect(res.headers.etag).toBe('"eco-topbook-7"');
+    expect(res.headers.etag).toBe('"topbook-7"');
     expect(res.body.trimEnd().split('\n')).toHaveLength(2);
   });
 
   // A conditional poll's whole point is the 304. Throwing on it would make ETag caching
   // indistinguishable from a failed pull.
   it('returns a 304 rather than throwing', async () => {
-    nock(BASE, { reqheaders: { 'if-none-match': '"eco-topbook-7"' } })
-      .get('/market/exports/eco-topbook')
+    nock(BASE, { reqheaders: { 'if-none-match': '"topbook-7"' } })
+      .get('/market/exports/topbook')
       .reply(304, '', { 'x-export-next-update': '2026-08-21T21:00:00Z' });
 
     const sdk = new Skinshark({ apiKey: API_KEY });
     const res = await sdk.raw.fetch({
-      path: '/market/exports/eco-topbook',
-      opts: { headers: { 'if-none-match': '"eco-topbook-7"' } },
+      path: '/market/exports/topbook',
+      opts: { headers: { 'if-none-match': '"topbook-7"' } },
     });
 
     expect(res.status).toBe(304);
@@ -169,16 +169,16 @@ describe('sdk.raw.fetch — envelope-free routes', () => {
   });
 
   it('still maps HTTP failures to SkinsharkError unless accepted', async () => {
-    nock(BASE).get('/market/exports/eco-topbook').twice()
+    nock(BASE).get('/market/exports/topbook').twice()
       .reply(403, { requestId: 'r', success: false, error: { code: 1002, key: 'FORBIDDEN', message: 'no' } });
 
     const sdk = new Skinshark({ apiKey: API_KEY, retries: false });
-    await expect(sdk.raw.fetch({ path: '/market/exports/eco-topbook' })).rejects.toSatisfy(
+    await expect(sdk.raw.fetch({ path: '/market/exports/topbook' })).rejects.toSatisfy(
       (e: unknown) => isError(e, 'FORBIDDEN'),
     );
 
     const accepted = await sdk.raw.fetch({
-      path: '/market/exports/eco-topbook',
+      path: '/market/exports/topbook',
       acceptStatus: [403],
     });
     expect(accepted.status).toBe(403);
