@@ -673,6 +673,8 @@ export interface BookDetail {
   assetId?: string;
   inspect?: string;
   revertRefundPercent?: number;
+  /** SteamID64 of the account holding the item, where the source names it. */
+  sellerSteamId?: string;
 }
 
 /** The stream's first message, before any subscribe. `epoch` is null until the book has one. */

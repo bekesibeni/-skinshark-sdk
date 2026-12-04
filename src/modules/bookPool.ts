@@ -55,6 +55,8 @@ export interface PoolListing {
   assetId?: string;
   previewToken?: string;
   revertRefundPercent?: number;
+  /** SteamID64 of the account holding the item, where the source names it. */
+  sellerSteamId?: string;
 }
 
 export interface SyncPoolHandlers {
