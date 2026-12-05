@@ -386,6 +386,14 @@ const q = await sdk.payouts.quote({
 });
 q.liveFeeUsdCents;       // current fee estimate
 q.liveTotalDebitCents;   // amount + fee that would be debited
+q.liveReceiveCents;      // what the destination would receive
+
+// Pass the fee on to the recipient: it comes out of the amount instead of on top
+const net = await sdk.payouts.quote({
+  chain: 'ethereum', token: 'USDC', amountCents: '5000', feeFrom: 'amount',
+});
+net.liveReceiveCents;    // 5000 − fee ("0" if the fee takes it all)
+net.liveTotalDebitCents; // 5000
 q.stats24h;              // { min, p25, avg, p75, max } fee over the last 24h
 
 // Request a payout — externalId is the idempotency key
@@ -397,6 +405,7 @@ const w = await sdk.payouts.withdraw({
   externalId: 'payout-7421',   // replaying the same value returns the original
   forSubUser: 'user-42',       // optional attribution (UUID or your externalId)
   maxFeeUsdCents: '50',        // optional — reject (don't fail open) if the live fee exceeds this
+  feeFrom: 'balance',          // optional — 'amount' takes the fee out of amountCents
 });
 w.id;        // WithdrawalId
 w.status;    // 'pending_callback' | 'queued' | 'broadcast' | 'confirmed' | 'refunded'

@@ -51,7 +51,7 @@ describe('payouts — quote + withdraw', () => {
         requestId: 'r3', success: true,
         data: {
           chain: 'ethereum', token: 'USDC', amountCents: '10000',
-          liveFeeUsdCents: '320', liveTotalDebitCents: '10320',
+          feeFrom: 'balance', liveFeeUsdCents: '320', liveTotalDebitCents: '10320', liveReceiveCents: '10000',
           stats24h: { minFeeUsdCents: '200', p25FeeUsdCents: '250', avgFeeUsdCents: '300', p75FeeUsdCents: '380', maxFeeUsdCents: '600' },
           computedAt: '2026-05-31T00:00:00.000Z',
         },
@@ -61,6 +61,26 @@ describe('payouts — quote + withdraw', () => {
     const q = await sdk.payouts.quote({ chain: 'ethereum', token: 'USDC', amountCents: '10000' });
     expect(q.liveTotalDebitCents).toBe('10320');
     expect(q.stats24h.p75FeeUsdCents).toBe('380');
+  });
+
+  it('quotes a fee taken out of the amount', async () => {
+    nock(BASE)
+      .post('/user/wallet/payout/crypto/withdraw/quote', {
+        chain: 'ethereum', token: 'USDC', amountCents: '10000', feeFrom: 'amount',
+      })
+      .reply(200, {
+        requestId: 'r3b', success: true,
+        data: {
+          chain: 'ethereum', token: 'USDC', amountCents: '10000', feeFrom: 'amount',
+          liveFeeUsdCents: '320', liveTotalDebitCents: '10000', liveReceiveCents: '9680',
+          stats24h: { minFeeUsdCents: '200', p25FeeUsdCents: '250', avgFeeUsdCents: '300', p75FeeUsdCents: '380', maxFeeUsdCents: '600' },
+          computedAt: '2026-05-31T00:00:00.000Z',
+        },
+      });
+
+    const sdk = new Skinshark({ apiKey: API_KEY });
+    const q = await sdk.payouts.quote({ chain: 'ethereum', token: 'USDC', amountCents: '10000', feeFrom: 'amount' });
+    expect([q.liveReceiveCents, q.liveTotalDebitCents]).toEqual(['9680', '10000']);
   });
 
   it('submits a withdrawal keyed by externalId', async () => {

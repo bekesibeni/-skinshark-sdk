@@ -268,10 +268,18 @@ export interface PayoutBalancesResponse {
   balances: PayoutBalance[];
 }
 
+/**
+ * Who pays the network fee. `balance` (default): debited from custody on top of `amountCents`.
+ * `amount`: taken out of `amountCents`, so the destination receives `amountCents − fee`.
+ */
+export type PayoutFeeFrom = 'balance' | 'amount';
+
 export interface PayoutQuoteBody {
   chain: CryptoChain;
   token: PayoutToken;
   amountCents: string;
+  /** Default `balance`. */
+  feeFrom?: PayoutFeeFrom;
 }
 
 export interface PayoutQuoteStats24h {
@@ -286,8 +294,12 @@ export interface PayoutQuoteResponse {
   chain: string;
   token: string;
   amountCents: string;
+  feeFrom: PayoutFeeFrom;
   liveFeeUsdCents: string;
+  /** What leaves custody: `amountCents + fee` (`balance`) or `amountCents` (`amount`). */
   liveTotalDebitCents: string;
+  /** What reaches the destination: `amountCents` (`balance`) or `amountCents − fee` (`amount`), never below `"0"`. */
+  liveReceiveCents: string;
   stats24h: PayoutQuoteStats24h;
   computedAt: string;
 }
@@ -304,6 +316,11 @@ export interface PayoutWithdrawBody {
   forSubUser?: string;
   /** Reject (not just fail-open) if the live network fee exceeds this ceiling. */
   maxFeeUsdCents?: string;
+  /**
+   * Default `balance`. With `amount` the fee comes out of `amountCents`: the withdrawal's
+   * `amountCents` is then what is sent, and a fee that takes it all is `CRYPTO_PAYOUT_FEE_EXCEEDS_AMOUNT`.
+   */
+  feeFrom?: PayoutFeeFrom;
 }
 
 export interface PayoutWithdrawResponse {
