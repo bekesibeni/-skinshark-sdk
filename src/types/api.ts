@@ -627,6 +627,8 @@ export type BookDataLevel = 'minimal' | 'extended' | 'full';
 export type BookStreamEncoding = 'json' | 'msgpack';
 
 export type BookChannel = 'prices' | 'listings';
+/** `pool`: the listings channel carries the pool. `all`: every eligible listing at any depth, one copy per physical item, as deltas only (no export holds it). */
+export type BookDepth = 'pool' | 'all';
 
 /** One gzipped NDJSON object of a build. Check `bytes`, `sha256` and `rows` after download. */
 export interface BookShardLink {

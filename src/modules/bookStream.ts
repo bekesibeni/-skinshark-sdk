@@ -1,7 +1,7 @@
 import { unpack } from 'msgpackr';
 import { SkinsharkError } from '../errors.js';
 import type { HttpClient } from '../internal/http.js';
-import type { BookChannel, BookHello, BookStreamEncoding } from '../types/api.js';
+import type { BookChannel, BookDepth, BookHello, BookStreamEncoding } from '../types/api.js';
 import {
   decodeBookFrame,
   judgeFrame,
@@ -31,6 +31,12 @@ export interface BookStreamOptions {
   channels: BookChannel[];
   /** 16-hex item ids: `listings` for only these items. Without them `listings` needs the firehose. */
   items?: readonly string[];
+  /**
+   * `all` makes `listings` carry every eligible listing at any depth instead of the pool, as
+   * deltas only: no export holds that view, so a client builds it from the stream. Tops stay the
+   * pool book's. A resume past its (shorter) replay window gets `onResync`. Defaults to `pool`.
+   */
+  depth?: BookDepth;
   /** Defaults to msgpack: integer cents and binary ids, decoded to the same frames as json. */
   encoding?: BookStreamEncoding;
   /** Resume after this position, e.g. a loaded export's `{ epoch, seq }`. */
@@ -114,7 +120,8 @@ export function openBookStream(
       channels.includes('prices') &&
       channels.includes('listings') &&
       items.length === 0 &&
-      hello?.firehose === true;
+      hello?.firehose === true &&
+      opts.depth !== 'all';
   };
 
   const schedule = (now = false) => {
@@ -139,6 +146,7 @@ export function openBookStream(
   const subscribeMessage = (join: boolean): string => {
     const msg: Record<string, unknown> = { op: 'subscribe', channels };
     if (items.length > 0) msg.items = items;
+    if (opts.depth === 'all') msg.depth = 'all';
     if (join && position) {
       msg.epoch = position.epoch;
       msg.since = position.seq;

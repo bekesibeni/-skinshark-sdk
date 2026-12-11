@@ -237,6 +237,23 @@ describe('market.stream', () => {
     stream.close();
   });
 
+  it('asks for the uncapped view with depth all, and the pool by default', async () => {
+    mintTokens(1);
+    const sdk = new Skinshark({ apiKey: API_KEY, retries: false });
+    const stream = sdk.market.stream(
+      { onFrame: () => {} },
+      { channels: ['listings'], items: [ITEM_A], depth: 'all', WebSocket: Ctor, reconnect: fast },
+    );
+    const ws = await nextSocket(1);
+
+    ws.hello();
+
+    expect(ws.sent).toEqual([
+      { op: 'subscribe', channels: ['listings'], items: [ITEM_A], depth: 'all', epoch: '100', since: 5 },
+    ]);
+    stream.close();
+  });
+
   it('reconnects on a gap and resumes from the last applied seq', async () => {
     mintTokens(2);
     const sdk = new Skinshark({ apiKey: API_KEY, retries: false });

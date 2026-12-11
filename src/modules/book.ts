@@ -67,7 +67,7 @@ export interface SyncBookHandlers {
 }
 
 export interface SyncBookOptions
-  extends Omit<BookStreamOptions, 'channels' | 'resume'>,
+  extends Omit<BookStreamOptions, 'channels' | 'resume' | 'depth'>,
     Omit<LoadBookOptions, 'items'> {
   /** Defaults to `['listings']`. Add `book` to receive tops on `onFrame` too. */
   channels?: BookChannel[];

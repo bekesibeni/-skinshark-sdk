@@ -297,6 +297,11 @@ jump is only treated as a gap (and reconnected over) when you take `prices` plus
 subscription. `stream.subscribe(channels, items)` changes the subscription in place. The stream
 host defaults to `wss://stream.<api host without "api.">`; pass `url` to override.
 
+`depth: 'all'` makes `listings` carry every eligible listing at any depth instead of the pool
+(one copy per physical item), as deltas only: no export holds that view, so open the stream
+without `resume` and keep what it delivers. Its replay window is shorter than the pool's, so a
+resume from far back gets `onResync`. `syncExport` always follows the pool.
+
 ### The pool from Redis
 
 `sdk.market.pool()` returns your read-only Redis login (`url`, `keys`, …). `syncPool` does the rest:
